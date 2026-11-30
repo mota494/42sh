@@ -1,14 +1,31 @@
 #include "header.h"
 
-void	update_env_table(t_env **env_table, char *key, char *value)
+t_env	*find_env(t_env *env_table, char *name)
+{
+	t_env	*to_find;
+
+	to_find = env_table;
+	if (to_find){
+		while (to_find)
+		{
+			if (strcmp(to_find->env_name, name) == 0)
+				return (to_find);
+			to_find = to_find->next;
+		}
+	}
+	return NULL;
+}
+
+void	update_env_table(t_env **env_table, char *name, char *value)
 {
 	t_env *to_edit;
 
 	to_edit = *env_table;
 	
 	while (to_edit){
-		if (strncmp(to_edit->env_name, key, strlen(key)) == 0){
+		if (strncmp(to_edit->env_name, name, strlen(name)) == 0){
 			memcpy(to_edit->env_value, value, strlen(value));
+			to_edit->env_value[strlen(value)] = '\0';
 		}
 		to_edit = to_edit->next;
 	}
@@ -115,6 +132,25 @@ void	start_env(t_env **env_table, char **envp)
 			
 			value = malloc(strlen(strchr(envp[i], '=')));
 			memcpy(value, envp[i] + len + 1, strlen(strchr(envp[i], '=')));
+			if (strcmp(name, "PWD") == 0){
+				// fact check
+				struct stat *env_pwd = malloc(sizeof(struct stat));
+				struct stat *cwd = malloc(sizeof(struct stat));
+
+				getcwd(buf, sizeof(buf));
+				stat(value, env_pwd);
+				stat(buf, cwd);
+				if (env_pwd->st_ino != cwd->st_ino){
+					printf("NOT THE SAME:\n%ld: \n%ld: \n", env_pwd->st_ino, cwd->st_ino);
+					free(value);
+					memcpy(value, buf, strlen(buf));
+				}
+				free(env_pwd);
+				free(cwd);
+				
+				
+				
+			}
 
 			newenv = create_newenv(name, value);
 			addenv_back(env_table, newenv);

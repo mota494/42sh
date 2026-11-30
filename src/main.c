@@ -1,6 +1,9 @@
 #include "header.h"
 
 
+char	current_working_dir[PATH_MAX];
+
+
 /*
  * TODO:change getlogin() for a const value in a struct for user
  *		til has priority for example HOME 1st then getpwnam_r	
@@ -42,12 +45,38 @@ char	*get_til(t_env *env_table)
 
 
 
-
+/*
+ * TODO: parse the path ; change the arguments order ; need to receive flags
+ *
+ */
 
 void	builtin_cd(const char *path, t_env **env_table)
 {
-	int status;
-	status = chdir(path);
+	int		status;
+	t_env	*tmp;
+	char	new_path[PATH_MAX];
+
+	if (!path){
+		tmp = find_env(*env_table, "HOME");
+		if (!tmp)
+			return;
+		if (tmp->env_value)
+		{
+			 memcpy(new_path, tmp->env_value, strlen(tmp->env_value));
+		}
+	}
+	else{
+		
+	}
+
+
+	
+
+
+
+	status = chdir(new_path);
+
+	
 	if (status == -1){
 		errno = status;
 		return ;
@@ -60,6 +89,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 
 void	initialize(t_list *list)
 {
+	getcwd(current_working_dir, sizeof(current_working_dir));
 	list->env = NULL;
 }
 
@@ -79,12 +109,25 @@ int main(int ac, char **av, char **envp)
 	home_dir = get_til(list.env);
 
 	builtin_cd(av[1], &list.env);
+
+
+
+	t_env	*temp;
+
+	temp = list.env;
+	while(temp){
+		if (strcmp(temp->env_name, "PWD") == 0){
+			printf("ENV PWD:\n%s\n", temp->env_value);
+			break;
+		}
+		temp = temp->next;
+	}
 	
 	char buf[PATH_MAX];
 	getcwd(buf, sizeof(buf));
-	printf("%s\n", buf);
+	printf("GETCWD:\n%s\n", buf);
 
-	print_env(list.env);
+	// print_env(list.env);
 	free_env(list.env);
 	free(home_dir);
 	return (0);
