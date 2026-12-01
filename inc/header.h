@@ -50,6 +50,10 @@ void	free_env(t_env *env_table);
 t_env	*find_env(t_env *env_table, char *name);
 int	check_env_exists(t_env *env_table, char *name);
 
+// Builtins
+
+// cd
+void	builtin_cd(const char *path, t_env **env_table);
 
 
 #endif

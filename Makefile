@@ -43,6 +43,7 @@ OBJ_DIR = obj
 NAME	= 42sh
 
 SRC_FILES	=	env.c \
+				cd.c \
 				main.c
 
 SRC 		= $(addprefix $(SRC_DIR)/, $(SRC_FILES))
