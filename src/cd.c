@@ -115,13 +115,15 @@ void	builtin_cd(const char *path, t_env **env_table)
 	//need to change this later to a change_dir function that will call chdir, but it will parse all curpath, removing the './' and "../"
 	status = chdir(curpath);
 
+
 	
 	if (status == -1){
 		errno = status;
 		return ;
 	}
-	if (status == 1){
+	if (status == 0){
 		memcpy(current_working_dir, curpath, strlen(curpath));
+		current_working_dir[strlen(curpath)] = '\0';
 		// need first to check if PWD exists
 		if (check_env_exists(*env_table, "PWD")){
 			update_env_table(env_table, "PWD", current_working_dir);
@@ -129,7 +131,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 		//TODO: update current_working_dir
 
 
-		
+		free(curpath);
 	}
 	//char buf[PATH_MAX];
 	//getcwd(buf, sizeof(buf));

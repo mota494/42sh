@@ -166,6 +166,7 @@ void	start_env(t_env **env_table, char **envp)
 				if (env_pwd->st_ino != cwd->st_ino){
 					printf("NOT THE SAME:\n%ld: \n%ld: \n", env_pwd->st_ino, cwd->st_ino);
 					free(value);
+					value = calloc(1, strlen(buf));
 					memcpy(value, buf, strlen(buf));
 				}
 				free(env_pwd);
