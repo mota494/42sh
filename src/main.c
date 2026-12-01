@@ -43,30 +43,61 @@ char	*get_til(t_env *env_table)
 	return (toret);
 }
 
+int		check_dots(const char *path){
+	if (strcmp(strtok((char *)path, "/"), "..") == 0)
+		return 1;
+	if (strcmp(strtok((char *)path, "/"), ".") == 0)
+		return 1;
+	
+	return 0;
+}
+
+
+void	path_parser(const char *path, char curpath[PATH_MAX]){
+	// first check `cd -` and `cd --`
+	// `cd -` goes to OLDPWD
+	// `cd --` goes to HOME
+
+	if (path[0] == '/'){
+		memcpy(curpath, path, strlen(path));
+		return ;
+	}
+	// change this to check absolute path
+	if (check_dots(path)){
+		printf("entered the dot path aka absolute path\n");
+	}
+	// need to parse CDPATH with trim removing the ';'
+	curpath[0] = '\0';
+}
+
 
 
 /*
  * TODO: parse the path ; change the arguments order ; need to receive flags
+ * PWD only updates if it exists, OLDPWD only updates if PWD exists
  *
  */
-
 void	builtin_cd(const char *path, t_env **env_table)
 {
 	int		status;
 	t_env	*tmp;
-	char	new_path[PATH_MAX];
+	char	curpath[PATH_MAX];
 
 	if (!path){
 		tmp = find_env(*env_table, "HOME");
-		if (!tmp)
+		if (!tmp){
+			// error message in the future
 			return;
+		}
 		if (tmp->env_value)
 		{
-			 memcpy(new_path, tmp->env_value, strlen(tmp->env_value));
+			 memcpy(curpath, tmp->env_value, strlen(tmp->env_value));
 		}
 	}
 	else{
-		
+		// parse the path
+		path_parser(path, curpath);
+		printf("NEW_PATH: %s\n", curpath);
 	}
 
 
@@ -74,12 +105,15 @@ void	builtin_cd(const char *path, t_env **env_table)
 
 
 
-	status = chdir(new_path);
+	status = chdir(curpath);
 
 	
 	if (status == -1){
 		errno = status;
 		return ;
+	}
+	if (status == 1){
+		
 	}
 	char buf[PATH_MAX];
 	getcwd(buf, sizeof(buf));
@@ -96,6 +130,7 @@ void	initialize(t_list *list)
 int main(int ac, char **av, char **envp)
 {
 	(void) ac;
+	(void) av;
 	t_list	list;
 
 	// if (ac != 1)
@@ -117,7 +152,7 @@ int main(int ac, char **av, char **envp)
 	temp = list.env;
 	while(temp){
 		if (strcmp(temp->env_name, "PWD") == 0){
-			printf("ENV PWD:\n%s\n", temp->env_value);
+			printf("ENV PWD: %s\n", temp->env_value);
 			break;
 		}
 		temp = temp->next;
@@ -125,10 +160,11 @@ int main(int ac, char **av, char **envp)
 	
 	char buf[PATH_MAX];
 	getcwd(buf, sizeof(buf));
-	printf("GETCWD:\n%s\n", buf);
+	printf("GETCWD: %s\n", buf);
 
-	// print_env(list.env);
+	//print_env(list.env);
 	free_env(list.env);
 	free(home_dir);
+	printf("Current Working Dir variable: %s\n", current_working_dir);
 	return (0);
 }

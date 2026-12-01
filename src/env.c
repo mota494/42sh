@@ -1,5 +1,7 @@
 #include "header.h"
 
+extern char	current_working_dir[PATH_MAX];
+
 t_env	*find_env(t_env *env_table, char *name)
 {
 	t_env	*to_find;
@@ -111,8 +113,10 @@ void	start_env(t_env **env_table, char **envp)
 	char	*name;
 	char	*value;
 	t_env	*newenv;
+	t_env	*tmp;
 	int		i = 0;
 	int		len = 0;
+	int		has_pwd = 0;
 
 	if (!*envp){
 		getcwd(buf, sizeof(buf));
@@ -120,6 +124,7 @@ void	start_env(t_env **env_table, char **envp)
 		strcpy(name, "PWD");
 		newenv = create_newenv(name, buf);
 		addenv_back(env_table, newenv);
+		free(name);
 		return ;
 	}
 	while (envp[i])
@@ -133,6 +138,7 @@ void	start_env(t_env **env_table, char **envp)
 			value = malloc(strlen(strchr(envp[i], '=')));
 			memcpy(value, envp[i] + len + 1, strlen(strchr(envp[i], '=')));
 			if (strcmp(name, "PWD") == 0){
+				has_pwd = 1;
 				// fact check
 				struct stat *env_pwd = malloc(sizeof(struct stat));
 				struct stat *cwd = malloc(sizeof(struct stat));
@@ -147,9 +153,6 @@ void	start_env(t_env **env_table, char **envp)
 				}
 				free(env_pwd);
 				free(cwd);
-				
-				
-				
 			}
 
 			newenv = create_newenv(name, value);
@@ -159,4 +162,16 @@ void	start_env(t_env **env_table, char **envp)
 		}
 		i++;
 	}
+
+	if (has_pwd == 0){
+		getcwd(buf, sizeof(buf));
+		name = malloc(sizeof("PWD") + 1);
+		strcpy(name, "PWD");
+		newenv = create_newenv(name, buf);
+		addenv_back(env_table, newenv);
+		free(name);
+	}
+
+	tmp = find_env(*env_table, "PWD");
+	memcpy(current_working_dir, tmp->env_value, strlen(tmp->env_value));
 }
