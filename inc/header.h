@@ -48,6 +48,8 @@ void	update_env_table(t_env **env_table, char *key, char *value);
 void	print_env(t_env *env_table);
 void	free_env(t_env *env_table);
 t_env	*find_env(t_env *env_table, char *name);
+int	check_env_exists(t_env *env_table, char *name);
+
 
 
 #endif

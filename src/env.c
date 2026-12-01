@@ -2,6 +2,23 @@
 
 extern char	current_working_dir[PATH_MAX];
 
+int	check_env_exists(t_env *env_table, char *name)
+{
+	t_env	*to_find;
+	
+		to_find = env_table;
+		if (to_find){
+			while (to_find)
+			{
+				if (strcmp(to_find->env_name, name) == 0)
+					return 1;
+				to_find = to_find->next;
+			}
+		}
+		return 0;
+}
+
+// TODO: change this function name to get_env
 t_env	*find_env(t_env *env_table, char *name)
 {
 	t_env	*to_find;

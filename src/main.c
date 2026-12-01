@@ -43,31 +43,24 @@ char	*get_til(t_env *env_table)
 	return (toret);
 }
 
-int		check_dots(const char *path){
-	if (strcmp(strtok((char *)path, "/"), "..") == 0)
+int		absolute_path(const char *path){
+	if (path[0] == '/')
 		return 1;
-	if (strcmp(strtok((char *)path, "/"), ".") == 0)
+	if (path[0] == '.' && path[1] == '/')
+		return 1;
+	if (path[0] == '.' && path[1] == '.' && path[2] == '/')
 		return 1;
 	
 	return 0;
 }
 
+char	*strjoin(char *first, char *second){
+	char	*toret;
 
-void	path_parser(const char *path, char curpath[PATH_MAX]){
-	// first check `cd -` and `cd --`
-	// `cd -` goes to OLDPWD
-	// `cd --` goes to HOME
-
-	if (path[0] == '/'){
-		memcpy(curpath, path, strlen(path));
-		return ;
-	}
-	// change this to check absolute path
-	if (check_dots(path)){
-		printf("entered the dot path aka absolute path\n");
-	}
-	// need to parse CDPATH with trim removing the ';'
-	curpath[0] = '\0';
+	toret = calloc(1, strlen(first) + strlen(second) + 1);
+	strcat(toret, first);
+	strcat(toret, second);
+	return toret;
 }
 
 
@@ -81,7 +74,9 @@ void	builtin_cd(const char *path, t_env **env_table)
 {
 	int		status;
 	t_env	*tmp;
-	char	curpath[PATH_MAX];
+	char	*curpath = NULL;
+	char	*privileged_path;
+	char	*temp_path;
 
 	if (!path){
 		tmp = find_env(*env_table, "HOME");
@@ -91,13 +86,34 @@ void	builtin_cd(const char *path, t_env **env_table)
 		}
 		if (tmp->env_value)
 		{
-			 memcpy(curpath, tmp->env_value, strlen(tmp->env_value));
+			curpath = calloc(1, strlen(tmp->env_value) + 1);
+			memcpy(curpath, tmp->env_value, strlen(tmp->env_value));
 		}
 	}
-	else{
-		// parse the path
-		path_parser(path, curpath);
-		printf("NEW_PATH: %s\n", curpath);
+	// make absolute_path return different values for '/'   '.'   '..'
+	else if (absolute_path(path)){
+		// still need to check if '.' and '..' so i can change directly with current_working_dir
+		if (path[0] == '/'){
+			curpath = calloc(1, strlen(path) + 1);
+			memcpy(curpath, path, strlen(path));
+		}
+		// if '.' or './' do nothing
+		if (path[0] == '.' && ( path[1] == '\0' || (path[1] == '/' && path[2] == '\0')))
+			return ;
+		
+		//curpath = calloc(1, strlen(tmp->env_value) + 1);
+		//memcpy(curpath, tmp->env_value, strlen(tmp->env_value));
+		printf("entered the absolute path\n");
+	}
+	else if ((tmp = find_env(*env_table, "CDPATH"))){
+		privileged_path = strtok(tmp->env_value, " : ");
+		while (privileged_path != NULL){
+			temp_path = strjoin(privileged_path, (char *)path);
+			// need to check if privileged_path + path exists if not go to next one
+			free(temp_path);
+			privileged_path = strtok(NULL, " : ");
+		}
+		// set curpath to the concat of the privileged_path + 
 	}
 
 
@@ -113,12 +129,20 @@ void	builtin_cd(const char *path, t_env **env_table)
 		return ;
 	}
 	if (status == 1){
+		memcpy(current_working_dir, curpath, strlen(curpath));
+		// need first to check if PWD exists
+		if (check_env_exists(*env_table, "PWD")){
+			update_env_table(env_table, "PWD", current_working_dir);
+		}
+		//TODO: update current_working_dir
+
+
 		
 	}
-	char buf[PATH_MAX];
-	getcwd(buf, sizeof(buf));
+	//char buf[PATH_MAX];
+	//getcwd(buf, sizeof(buf));
 	
-	update_env_table(env_table, "PWD", buf);
+	//update_env_table(env_table, "PWD", buf);
 }
 
 void	initialize(t_list *list)
