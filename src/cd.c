@@ -113,6 +113,8 @@ void	builtin_cd(const char *path, t_env **env_table)
 	}
 
 
+	// if the -P was provided current_working_dir and PWD will be set to the getcwd() output and not what i received
+	
 	//need to change this later to a change_dir function that will call chdir, but it will parse all curpath, removing the './' and "../"
 	status = chdir(curpath);
 
@@ -122,12 +124,24 @@ void	builtin_cd(const char *path, t_env **env_table)
 		errno = status;
 	}
 	else if (status == 0){
-		strcpy(current_working_dir, curpath);
 		// need first to check if PWD exists
+		// I'll create PWD if not existent, meaning PWD and OLDPWD will always exist
 		if (check_env_exists(*env_table, "PWD")){
 			update_env_table(env_table, "PWD", curpath);
 		}
+		else{
+			t_env *newenv = create_newenv("OLDPWD", current_working_dir);
+			addenv_back(env_table, newenv);
+		}
+		if (check_env_exists(*env_table, "OLDPWD")){
+			update_env_table(env_table, "OLDPWD", current_working_dir);
+		}
+		else{
+			t_env *newenv = create_newenv("OLDPWD", current_working_dir);
+			addenv_back(env_table, newenv);
+		}
 		//TODO: update current_working_dir
+		strcpy(current_working_dir, curpath);
 
 	}
 	free(curpath);

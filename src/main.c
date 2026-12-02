@@ -75,7 +75,9 @@ int main(int ac, char **av, char **envp)
 	while(temp){
 		if (strcmp(temp->env_name, "PWD") == 0){
 			printf("ENV PWD: %s\n", temp->env_value);
-			break;
+		}
+		if (strcmp(temp->env_name, "OLDPWD") == 0){
+			printf("ENV OLDPWD: %s\n", temp->env_value);
 		}
 		temp = temp->next;
 	}
