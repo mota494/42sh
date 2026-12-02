@@ -5,6 +5,7 @@
 # define DOT_DOT 3
 
 // TODO: should or not have a <slash> in the end?
+// I'll say yes
 extern char	current_working_dir[PATH_MAX];
 
 int	type_of_absolute;
@@ -13,7 +14,7 @@ int	type_of_absolute;
 char	*strjoin(char *first, char *second){
 	char	*toret;
 
-	toret = calloc(1, strlen(first) + strlen(second) + 1);
+	toret = calloc(strlen(first) + strlen(second) + 1, sizeof(char *));
 	strcat(toret, first);
 	strcat(toret, second);
 	return toret;
@@ -35,8 +36,8 @@ char	*make_absolute_path(const char *path)
 {
 	char	*absolute_path;
 
-	absolute_path = calloc(1, strlen(current_working_dir) + strlen(path) + 1);
-	absolute_path = strdup(current_working_dir);
+	absolute_path = malloc(strlen(current_working_dir) + strlen(path) + 2);
+	absolute_path = strcpy(absolute_path, current_working_dir);
 	strcat(absolute_path, path);
 	return absolute_path;
 }
@@ -62,7 +63,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 		}
 		if (tmp->env_value)
 		{
-			curpath = calloc(1, strlen(tmp->env_value) + 1);
+			curpath = calloc(strlen(tmp->env_value) + 1, sizeof(char *));
 			memcpy(curpath, tmp->env_value, strlen(tmp->env_value));
 		}
 	}
@@ -73,7 +74,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 	else if ((type_of_absolute = absolute_path(path))){
 		// still need to check if '.' and '..' so i can change directly with current_working_dir
 		if (type_of_absolute == ABSPATH){
-			curpath = calloc(1, strlen(path) + 1);
+			curpath = calloc(strlen(path) + 1, sizeof(char *));
 			memcpy(curpath, path, strlen(path));
 		}
 		// if '.' or './' do nothing
@@ -117,6 +118,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 
 
 	
+	free(curpath);
 	if (status == -1){
 		errno = status;
 		return ;
@@ -130,8 +132,6 @@ void	builtin_cd(const char *path, t_env **env_table)
 		}
 		//TODO: update current_working_dir
 
-
-		free(curpath);
 	}
 	//char buf[PATH_MAX];
 	//getcwd(buf, sizeof(buf));

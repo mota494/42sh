@@ -43,6 +43,8 @@ void	update_env_table(t_env **env_table, char *name, char *value)
 	
 	while (to_edit){
 		if (strncmp(to_edit->env_name, name, strlen(name)) == 0){
+			free(to_edit->env_value);
+			to_edit = malloc(strlen(value) + 1);
 			memcpy(to_edit->env_value, value, strlen(value));
 			to_edit->env_value[strlen(value)] = '\0';
 		}
@@ -166,7 +168,7 @@ void	start_env(t_env **env_table, char **envp)
 				if (env_pwd->st_ino != cwd->st_ino){
 					printf("NOT THE SAME:\n%ld: \n%ld: \n", env_pwd->st_ino, cwd->st_ino);
 					free(value);
-					value = calloc(1, strlen(buf));
+					value = calloc(strlen(buf), sizeof(char *));
 					memcpy(value, buf, strlen(buf));
 				}
 				free(env_pwd);
@@ -192,4 +194,9 @@ void	start_env(t_env **env_table, char **envp)
 
 	tmp = find_env(*env_table, "PWD");
 	memcpy(current_working_dir, tmp->env_value, strlen(tmp->env_value));
+	if (current_working_dir[strlen(current_working_dir) - 1] != '/')
+	{
+		current_working_dir[strlen(current_working_dir)] = '/';
+		current_working_dir[strlen(current_working_dir)] = '\0';
+	}
 }
