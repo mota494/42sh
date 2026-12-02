@@ -42,11 +42,12 @@ void	update_env_table(t_env **env_table, char *name, char *value)
 	to_edit = *env_table;
 	
 	while (to_edit){
-		if (strncmp(to_edit->env_name, name, strlen(name)) == 0){
+		if (strcmp(to_edit->env_name, name) == 0){
 			free(to_edit->env_value);
-			to_edit = malloc(strlen(value) + 1);
+			to_edit->env_value = malloc(strlen(value) + 1);
 			memcpy(to_edit->env_value, value, strlen(value));
 			to_edit->env_value[strlen(value)] = '\0';
+			return;
 		}
 		to_edit = to_edit->next;
 	}

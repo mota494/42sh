@@ -10,7 +10,7 @@ extern char	current_working_dir[PATH_MAX];
 
 int	type_of_absolute;
 
-// TODO: need to change the location of this functions
+// TODO: need to change the location of this function
 char	*strjoin(char *first, char *second){
 	char	*toret;
 
@@ -118,21 +118,19 @@ void	builtin_cd(const char *path, t_env **env_table)
 
 
 	
-	free(curpath);
 	if (status == -1){
 		errno = status;
-		return ;
 	}
-	if (status == 0){
-		memcpy(current_working_dir, curpath, strlen(curpath));
-		current_working_dir[strlen(curpath)] = '\0';
+	else if (status == 0){
+		strcpy(current_working_dir, curpath);
 		// need first to check if PWD exists
 		if (check_env_exists(*env_table, "PWD")){
-			update_env_table(env_table, "PWD", current_working_dir);
+			update_env_table(env_table, "PWD", curpath);
 		}
 		//TODO: update current_working_dir
 
 	}
+	free(curpath);
 	//char buf[PATH_MAX];
 	//getcwd(buf, sizeof(buf));
 	
