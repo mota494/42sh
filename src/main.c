@@ -46,6 +46,7 @@ char	*get_til(t_env *env_table)
 void	initialize(t_list *list)
 {
 	getcwd(current_working_dir, sizeof(current_working_dir));
+	current_working_dir[strlen(current_working_dir)] = '/';
 	list->env = NULL;
 }
 

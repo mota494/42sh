@@ -55,12 +55,18 @@ void	builtin_cd(const char *path, t_env **env_table)
 	char	*privileged_path;
 	char	*temp_path;
 
+
+	// Step 1 and 2
 	if (!path){
 		tmp = find_env(*env_table, "HOME");
+
+		// TODO: implementation defined -> we can do whatever we want in here
+		// Ideas either error message or just go HOME even without the HOME variable or anything else
 		if (!tmp){
-			// error message in the future
 			return;
 		}
+
+		
 		if (tmp->env_value)
 		{
 			curpath = calloc(strlen(tmp->env_value) + 1, sizeof(char *));
@@ -71,6 +77,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 
 	
 	// make absolute_path return different values for '/'   '.'   '..'
+	// Step 3 and 4
 	else if ((type_of_absolute = absolute_path(path))){
 		// still need to check if '.' and '..' so i can change directly with current_working_dir
 		if (type_of_absolute == ABSPATH){
@@ -82,7 +89,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 			
 			if (path[0] == '.' && ( path[1] == '\0' || (path[1] == '/' && path[2] == '\0')))
 				return ;
-			// TODO: concat with current_working_dir
+			// TODO: concat with current_working_dir -> this needs to go to step 6
 			curpath = make_absolute_path(path);
 			printf("DOT SECTION: %s\n", curpath);
 			
@@ -100,16 +107,39 @@ void	builtin_cd(const char *path, t_env **env_table)
 
 
 
-	
+	// step 5
 	else if ((tmp = find_env(*env_table, "CDPATH"))){
-		privileged_path = strtok(tmp->env_value, " : ");
-		while (privileged_path != NULL){
-			temp_path = strjoin(privileged_path, (char *)path);
-			// need to check if privileged_path + path exists if not go to next one
-			free(temp_path);
-			privileged_path = strtok(NULL, " : ");
+		if (tmp->env_value){
+			privileged_path = strtok(tmp->env_value, " : ");
+			while (privileged_path != NULL){
+				// TODO: need to check if privilege_path ends with '/' if not add the '/'
+
+				
+				// need to check if privileged_path + path exists if not go to next one
+				temp_path = strjoin(privileged_path, (char *)path);
+				struct stat *exist = malloc(sizeof(struct stat));
+				if (stat(temp_path, exist) == 0){
+					break;
+				}
+				free(temp_path);
+				privileged_path = strtok(NULL, " : ");
+			}
 		}
+		else
+			temp_path = calloc(strlen("./") + 1, sizeof(char *));
+
 		// set curpath to the concat of the privileged_path + 
+		if (temp_path){
+			curpath = calloc(strlen(temp_path) + 1, sizeof(char *));
+			memcpy(curpath, temp_path, strlen(temp_path));
+			free(temp_path);
+		}
+	}
+
+	// step 6
+	if (!curpath){
+		curpath = calloc(strlen(path) + 1, sizeof(char *));
+		memcpy(curpath, path, strlen(path));	
 	}
 
 
@@ -130,7 +160,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 			update_env_table(env_table, "PWD", curpath);
 		}
 		else{
-			t_env *newenv = create_newenv("OLDPWD", current_working_dir);
+			t_env *newenv = create_newenv("PWD", curpath);
 			addenv_back(env_table, newenv);
 		}
 		if (check_env_exists(*env_table, "OLDPWD")){
