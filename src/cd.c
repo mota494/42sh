@@ -112,19 +112,25 @@ void	builtin_cd(const char *path, t_env **env_table)
 			while (privileged_path != NULL){
 				// TODO: need to check if privilege_path ends with '/' if not add the '/'
 				// TODO: fix the leaks in this section of the code
+				char *privi_copy;
 				if (privileged_path[strlen(privileged_path)] != '/'){
 					// new join -> join various strings
-					privileged_path = strjoin(privileged_path, "/");					
+					privi_copy = strjoin(privileged_path, "/");
+				}
+				else {
+					strcpy(privi_copy, privileged_path);
 				}
 				// need to check if privileged_path + path exists if not go to next one
-				temp_path = strjoin(privileged_path, (char *)path);
+				temp_path = strjoin(privi_copy, (char *)path);
 				struct stat *exist = malloc(sizeof(struct stat));
 				if (stat(temp_path, exist) == 0){
 					free(exist);
+					free(privi_copy);
 					break;
 				}
 				free(temp_path);
 				free(exist);
+				free(privi_copy);
 				temp_path = NULL;
 				privileged_path = strtok(NULL, " : ");
 			}
