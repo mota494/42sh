@@ -86,7 +86,6 @@ void	builtin_cd(const char *path, t_env **env_table)
 		}
 		// if '.' or './' do nothing
 		if (type_of_absolute == DOT){
-			
 			if (path[0] == '.' && ( path[1] == '\0' || (path[1] == '/' && path[2] == '\0')))
 				return ;
 			// TODO: concat with current_working_dir -> this needs to go to step 6
@@ -97,11 +96,10 @@ void	builtin_cd(const char *path, t_env **env_table)
 		}
 		if (type_of_absolute == DOT_DOT){
 			// TODO: still need to think about this one
-		}
-		
-		//curpath = calloc(1, strlen(tmp->env_value) + 1);
-		//memcpy(curpath, tmp->env_value, strlen(tmp->env_value));
-		printf("entered the absolute path\n");
+			curpath = make_absolute_path(path);
+			printf("DOT DOT SECTION: %s\n", curpath);
+
+		}		
 	}
 
 
@@ -111,24 +109,35 @@ void	builtin_cd(const char *path, t_env **env_table)
 	else if ((tmp = find_env(*env_table, "CDPATH"))){
 		if (tmp->env_value){
 			privileged_path = strtok(tmp->env_value, " : ");
-			printf("PRIVILEGED PATH: %s", privileged_path);
 			while (privileged_path != NULL){
 				// TODO: need to check if privilege_path ends with '/' if not add the '/'
-				if (privileged_path[strlen(privileged_path)] != '/')
-					privileged_path = strjoin(privileged_path, "/");
+				// TODO: fix the leaks in this section of the code
+				if (privileged_path[strlen(privileged_path)] != '/'){
+					// new join -> join various strings
+					privileged_path = strjoin(privileged_path, "/");					
+				}
 				// need to check if privileged_path + path exists if not go to next one
 				temp_path = strjoin(privileged_path, (char *)path);
 				struct stat *exist = malloc(sizeof(struct stat));
 				if (stat(temp_path, exist) == 0){
+					free(exist);
 					break;
 				}
 				free(temp_path);
+				free(exist);
 				temp_path = NULL;
 				privileged_path = strtok(NULL, " : ");
 			}
 		}
-		else
+		else{
 			temp_path = calloc(strlen("./") + 1, sizeof(char *));
+			struct stat *exist = malloc(sizeof(struct stat));
+			if (stat(temp_path, exist) != 0){
+				free(temp_path);
+			}
+			free(exist);
+		}
+		
 
 		// set curpath to the concat of the privileged_path + 
 		if (temp_path){
