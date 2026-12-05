@@ -111,10 +111,11 @@ void	builtin_cd(const char *path, t_env **env_table)
 	else if ((tmp = find_env(*env_table, "CDPATH"))){
 		if (tmp->env_value){
 			privileged_path = strtok(tmp->env_value, " : ");
+			printf("PRIVILEGED PATH: %s", privileged_path);
 			while (privileged_path != NULL){
 				// TODO: need to check if privilege_path ends with '/' if not add the '/'
-
-				
+				if (privileged_path[strlen(privileged_path)] != '/')
+					privileged_path = strjoin(privileged_path, "/");
 				// need to check if privileged_path + path exists if not go to next one
 				temp_path = strjoin(privileged_path, (char *)path);
 				struct stat *exist = malloc(sizeof(struct stat));
@@ -122,6 +123,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 					break;
 				}
 				free(temp_path);
+				temp_path = NULL;
 				privileged_path = strtok(NULL, " : ");
 			}
 		}
@@ -132,6 +134,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 		if (temp_path){
 			curpath = calloc(strlen(temp_path) + 1, sizeof(char *));
 			memcpy(curpath, temp_path, strlen(temp_path));
+			printf("CDPATH: %s", temp_path);
 			free(temp_path);
 		}
 	}

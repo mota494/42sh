@@ -167,7 +167,7 @@ void	start_env(t_env **env_table, char **envp)
 				stat(value, env_pwd);
 				stat(buf, cwd);
 				if (env_pwd->st_ino != cwd->st_ino){
-					printf("NOT THE SAME:\n%ld: \n%ld: \n", env_pwd->st_ino, cwd->st_ino);
+					//printf("NOT THE SAME:\n%ld: \n%ld: \n", env_pwd->st_ino, cwd->st_ino);
 					free(value);
 					value = calloc(strlen(buf), sizeof(char *));
 					memcpy(value, buf, strlen(buf));
@@ -179,7 +179,8 @@ void	start_env(t_env **env_table, char **envp)
 			newenv = create_newenv(name, value);
 			addenv_back(env_table, newenv);
 			free(name);
-			free(value);
+			if (value)
+				free(value);
 		}
 		i++;
 	}
