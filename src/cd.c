@@ -40,23 +40,23 @@ char	*canonical_form(char *string){
 			if (skip == 0)
 				temp_string[j++] = string[i];
 			i++;
+			while (string[i] == '/')
+				i++;
 			skip = is_dot(&string[i]);
 			if (skip == DOT_DOT){
 				struct stat *exist = malloc(sizeof(struct stat));
 				temp_string[j] = '\0';
 				if (stat(temp_string, exist) == -1){
 					free(exist);
-					// TODO: put the error message and errno 
+					// TODO: put the error message and errno
+					free(string);
 					return NULL;
 				}
+				free(exist);
 				temp_string[--j] = '\0';
 				while (temp_string[j] != '/')
 					temp_string[j--] = '\0';
 				j++;
-			}
-			else if(skip == 0){
-				while (string[i] == '/')
-					i++;
 			}
 			continue;
 		}
@@ -231,6 +231,13 @@ void	builtin_cd(const char *path, t_env **env_table)
 		return;
 	}
 	printf("STEP 8: %s\n", curpath);
+
+	// step 9
+	// check curpath size
+	if (strlen(curpath) > PATH_MAX + 1){
+		// TODO: error message and errno
+		free(curpath);
+	}
 
 	// if the -P was provided current_working_dir and PWD will be set to the getcwd() output and not what i received
 	
