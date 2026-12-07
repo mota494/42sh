@@ -55,7 +55,6 @@ void	builtin_cd(const char *path, t_env **env_table)
 	char	*privileged_path;
 	char	*temp_path;
 
-
 	// Step 1 and 2
 	if (!path){
 		tmp = find_env(*env_table, "HOME");
@@ -80,29 +79,21 @@ void	builtin_cd(const char *path, t_env **env_table)
 	// Step 3 and 4
 	else if ((type_of_absolute = absolute_path(path))){
 		// still need to check if '.' and '..' so i can change directly with current_working_dir
+		curpath = calloc(strlen(path) + 1, sizeof(char *));
 		if (type_of_absolute == ABSPATH){
-			curpath = calloc(strlen(path) + 1, sizeof(char *));
 			memcpy(curpath, path, strlen(path));
 		}
 		// if '.' or './' do nothing
 		if (type_of_absolute == DOT){
+			// INFO: according to the posix standard this check is not needed it continues with the rest of the steps
 			if (path[0] == '.' && ( path[1] == '\0' || (path[1] == '/' && path[2] == '\0')))
 				return ;
-			// TODO: concat with current_working_dir -> this needs to go to step 6
-			curpath = make_absolute_path(path);
-			printf("DOT SECTION: %s\n", curpath);
-			
-			
+			memcpy(curpath, path, strlen(path));			
 		}
 		if (type_of_absolute == DOT_DOT){
-			// TODO: still need to think about this one
-			curpath = make_absolute_path(path);
-			printf("DOT DOT SECTION: %s\n", curpath);
-
+			memcpy(curpath, path, strlen(path));
 		}		
 	}
-
-
 
 
 	// step 5
@@ -112,7 +103,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 			while (privileged_path != NULL){
 				// TODO: need to check if privilege_path ends with '/' if not add the '/'
 				// TODO: fix the leaks in this section of the code
-				char *privi_copy;
+				char *privi_copy = NULL;
 				if (privileged_path[strlen(privileged_path)] != '/'){
 					// new join -> join various strings
 					privi_copy = strjoin(privileged_path, "/");
@@ -149,7 +140,6 @@ void	builtin_cd(const char *path, t_env **env_table)
 		if (temp_path){
 			curpath = calloc(strlen(temp_path) + 1, sizeof(char *));
 			memcpy(curpath, temp_path, strlen(temp_path));
-			printf("CDPATH: %s", temp_path);
 			free(temp_path);
 		}
 	}
@@ -159,6 +149,23 @@ void	builtin_cd(const char *path, t_env **env_table)
 		curpath = calloc(strlen(path) + 1, sizeof(char *));
 		memcpy(curpath, path, strlen(path));	
 	}
+	printf("STEP 6: %s\n", curpath);
+
+	// step 7
+	if (curpath[0] != '/'){
+		char *copy = NULL;
+		copy = calloc(strlen(curpath) + 1, sizeof(char *));
+		memcpy(copy, curpath, strlen(curpath));
+		free(curpath);
+		curpath = make_absolute_path(copy);
+		free(copy);
+	}
+	printf("STEP 7: %s\n", curpath);
+
+
+	// step 8
+	// TODO: need to remove the './' and '../'
+	// TODO: the flags will be the last thing to implement they seem more easier to implement
 
 
 	// if the -P was provided current_working_dir and PWD will be set to the getcwd() output and not what i received
@@ -193,8 +200,4 @@ void	builtin_cd(const char *path, t_env **env_table)
 
 	}
 	free(curpath);
-	//char buf[PATH_MAX];
-	//getcwd(buf, sizeof(buf));
-	
-	//update_env_table(env_table, "PWD", buf);
 }
