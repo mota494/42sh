@@ -30,46 +30,50 @@ int		is_dot(char *string){
 
 char	*canonical_form(char *string){
 	char *new_string = NULL;
-	int len = 0;
+	char temp_string[MAX_SIZE];
 	int i = 0;
 	int skip = 0;
 
+	int j = 0;
 	while (string[i]){
 		if (string[i] == '/'){
 			if (skip == 0)
-				len++;
+				temp_string[j++] = string[i];
 			i++;
 			skip = is_dot(&string[i]);
+			if (skip == DOT_DOT){
+				struct stat *exist = malloc(sizeof(struct stat));
+				temp_string[j] = '\0';
+				if (stat(temp_string, exist) == -1){
+					free(exist);
+					// TODO: put the error message and errno 
+					return NULL;
+				}
+				temp_string[--j] = '\0';
+				while (temp_string[j] != '/')
+					temp_string[j--] = '\0';
+				j++;
+			}
+			else if(skip == 0){
+				while (string[i] == '/')
+					i++;
+			}
 			continue;
 		}
-		if (skip == DOT)
+		if (skip){
 			i++;
-		else if (skip == DOT_DOT){
-			// TODO:
+			continue;
 		}
 		else{
-			i++;
-			len++;
+			temp_string[j++] = string[i++];
 		}
 	}
+	temp_string[j] = '\0';
 
-	new_string = calloc(len + 1, sizeof(char *));
-	int j = 0;
-	skip = 0;
+	new_string = calloc(strlen(temp_string), sizeof(char *));
 	i = 0;
-	while (j < len){
-		if (string[i] == '/'){
-			if (skip == 0)
-				new_string[j++] = string[i];
-			i++;
-			skip = is_dot(&string[i]);
-		}
-		if (skip == DOT){
-			i++;
-			continue;
-		}
-		new_string[j] = string[i];
-		j++;
+	while (temp_string[i]){
+		new_string[i] = temp_string[i];
 		i++;
 	}
 	new_string[j] = '\0';
@@ -221,9 +225,11 @@ void	builtin_cd(const char *path, t_env **env_table)
 
 
 	// step 8
-	// TODO: need to remove the './' and '../'
-	// TODO: the flags will be the last thing to implement they seem more easier to implement
 	curpath = canonical_form(curpath);
+	if (curpath == NULL){
+		//TODO: error message in here path does not exist
+		return;
+	}
 	printf("STEP 8: %s\n", curpath);
 
 	// if the -P was provided current_working_dir and PWD will be set to the getcwd() output and not what i received

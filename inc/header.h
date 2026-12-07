@@ -1,21 +1,24 @@
 #ifndef HEADER_H 
 # define HEADER_H
 
-# include <sys/stat.h>
 # include <stdio.h>
+# include <stdlib.h>
+# include <signal.h>
+# include <stdbool.h>
+# include <stdint.h>
+# include <sys/stat.h>
 # include <readline/history.h>
 # include <readline/readline.h>
-# include <stdlib.h>
 # include <fcntl.h>
 # include <sys/types.h>
 # include <sys/wait.h>
 # include <errno.h>
-# include <signal.h>
-# include <stdbool.h>
 # include <limits.h>
 # include <unistd.h>
 # include <pwd.h>
 
+
+# define MAX_SIZE PATH_MAX * 2
 
 /**
  * @brief Represents the enviromental variables
