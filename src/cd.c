@@ -20,6 +20,63 @@ char	*strjoin(char *first, char *second){
 	return toret;
 }
 
+int		is_dot(char *string){
+	if (string[0] == '.' && (string[1] == '/' || string[1] == '\0'))
+		return DOT;
+	if (string[0] == '.' && string[1] == '.' && (string[2] == '/' || string[2] == '\0'))
+		return DOT_DOT;
+	return 0;
+}
+
+char	*canonical_form(char *string){
+	char *new_string = NULL;
+	int len = 0;
+	int i = 0;
+	int skip = 0;
+
+	while (string[i]){
+		if (string[i] == '/'){
+			if (skip == 0)
+				len++;
+			i++;
+			skip = is_dot(&string[i]);
+			continue;
+		}
+		if (skip == DOT)
+			i++;
+		else if (skip == DOT_DOT){
+			// TODO:
+		}
+		else{
+			i++;
+			len++;
+		}
+	}
+
+	new_string = calloc(len + 1, sizeof(char *));
+	int j = 0;
+	skip = 0;
+	i = 0;
+	while (j < len){
+		if (string[i] == '/'){
+			if (skip == 0)
+				new_string[j++] = string[i];
+			i++;
+			skip = is_dot(&string[i]);
+		}
+		if (skip == DOT){
+			i++;
+			continue;
+		}
+		new_string[j] = string[i];
+		j++;
+		i++;
+	}
+	new_string[j] = '\0';
+	free(string);
+	return	(new_string);
+}
+
 
 int		absolute_path(const char *path){
 	if (path[0] == '/')
@@ -166,7 +223,8 @@ void	builtin_cd(const char *path, t_env **env_table)
 	// step 8
 	// TODO: need to remove the './' and '../'
 	// TODO: the flags will be the last thing to implement they seem more easier to implement
-
+	curpath = canonical_form(curpath);
+	printf("STEP 8: %s\n", curpath);
 
 	// if the -P was provided current_working_dir and PWD will be set to the getcwd() output and not what i received
 	
