@@ -4,9 +4,9 @@
 # define DOT 2
 # define DOT_DOT 3
 
-// TODO: should or not have a <slash> in the end?
-// I'll say yes
+// INFO: needs to end in '/'
 extern char	current_working_dir[PATH_MAX];
+// TODO: add the exit status to this file
 
 int	type_of_absolute;
 
@@ -82,7 +82,6 @@ char	*canonical_form(char *string){
 }
 
 
-//TODO: fix this part error on receiving just . and ..
 int		absolute_path(const char *path){
 	if (path[0] == '/')
 		return ABSPATH;
@@ -105,7 +104,6 @@ char	*make_absolute_path(const char *path)
 }
 
 /*
- * TODO: parse the path ; change the arguments order ; need to receive flags
  * PWD only updates if it exists, OLDPWD only updates if PWD exists
  *
  */
@@ -245,8 +243,6 @@ void	builtin_cd(const char *path, t_env **env_table)
 		}
 	}
 
-	// if the -P was provided current_working_dir and PWD will be set to the getcwd() output and not what i received
-
 	// step 10
 	//need to change this later to a change_dir function that will call chdir, but it will parse all curpath, removing the './' and "../"
 	status = chdir(curpath);
@@ -262,7 +258,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 		// need first to check if PWD exists
 		// I'll create PWD if not existent, meaning PWD and OLDPWD will always exist
 		if (check_env_exists(*env_table, "PWD")){
-			// TODO: check if -P flag was provided
+			// check if -P flag was provided
 			if (flag_p){
 				char buf[PATH_MAX];
 				char *getcwd_return = getcwd(buf, PATH_MAX);

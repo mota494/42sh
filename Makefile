@@ -44,6 +44,7 @@ NAME	= 42sh
 
 SRC_FILES	=	env.c \
 				cd.c \
+				pwd.c \
 				main.c
 
 SRC 		= $(addprefix $(SRC_DIR)/, $(SRC_FILES))
