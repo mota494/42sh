@@ -71,23 +71,7 @@ int main(int ac, char **av, char **envp)
 
 
 
-	t_env	*temp;
-
-	temp = list.env;
-	while(temp){
-		if (strcmp(temp->env_name, "PWD") == 0){
-			printf("ENV PWD: %s\n", temp->env_value);
-		}
-		if (strcmp(temp->env_name, "OLDPWD") == 0){
-			printf("ENV OLDPWD: %s\n", temp->env_value);
-		}
-		temp = temp->next;
-	}
-	
-	char buf[PATH_MAX];
-	getcwd(buf, sizeof(buf));
-	printf("GETCWD: %s\n", buf);
-
+	builtin_pwd(&list.env);
 	//print_env(list.env);
 	free_env(list.env);
 	free(home_dir);

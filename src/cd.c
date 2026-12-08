@@ -255,13 +255,14 @@ void	builtin_cd(const char *path, t_env **env_table)
 		errno = status;
 	}
 	else if (status == 0){
+		char buf[PATH_MAX];
+		char *getcwd_return = getcwd(buf, PATH_MAX);
+
 		// need first to check if PWD exists
 		// I'll create PWD if not existent, meaning PWD and OLDPWD will always exist
 		if (check_env_exists(*env_table, "PWD")){
 			// check if -P flag was provided
 			if (flag_p){
-				char buf[PATH_MAX];
-				char *getcwd_return = getcwd(buf, PATH_MAX);
 				if (getcwd_return != NULL)
 					update_env_table(env_table, "PWD", buf);
 				else if (flag_e){
@@ -274,8 +275,6 @@ void	builtin_cd(const char *path, t_env **env_table)
 		}
 		else{
 			if (flag_p){
-				char buf[PATH_MAX];
-				char *getcwd_return = getcwd(buf, PATH_MAX);
 				if (getcwd_return != NULL){
 					t_env *newenv = create_newenv("PWD", buf);
 					addenv_back(env_table, newenv);
@@ -295,7 +294,10 @@ void	builtin_cd(const char *path, t_env **env_table)
 			t_env *newenv = create_newenv("OLDPWD", current_working_dir);
 			addenv_back(env_table, newenv);
 		}
-		strcpy(current_working_dir, curpath);
+		if (flag_p)
+			strcpy(current_working_dir, buf);
+		else
+			strcpy(current_working_dir, curpath);
 
 	}
 	free(curpath);

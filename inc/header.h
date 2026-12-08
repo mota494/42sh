@@ -57,6 +57,8 @@ int	check_env_exists(t_env *env_table, char *name);
 
 // cd
 void	builtin_cd(const char *path, t_env **env_table);
+// pwd
+void	builtin_pwd(t_env **env_table);
 
 
 #endif
