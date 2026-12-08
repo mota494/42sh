@@ -86,9 +86,9 @@ char	*canonical_form(char *string){
 int		absolute_path(const char *path){
 	if (path[0] == '/')
 		return ABSPATH;
-	if (path[0] == '.' && path[1] == '/')
+	if (path[0] == '.' && (path[1] == '/' || path[1] == '\0'))
 		return DOT;
-	if (path[0] == '.' && path[1] == '.' && path[2] == '/')
+	if (path[0] == '.' && path[1] == '.' && (path[2] == '/' || path[2] == '\0'))
 		return DOT_DOT;
 	
 	return 0;
@@ -116,6 +116,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 	char	*curpath = NULL;
 	char	*privileged_path;
 	char	*temp_path;
+	int		flag_p = 1; // temporary active since we still dont have the flags struct
 
 	// Step 1 and 2
 	if (!path){
@@ -147,10 +148,6 @@ void	builtin_cd(const char *path, t_env **env_table)
 		}
 		// if '.' or './' do nothing
 		if (type_of_absolute == DOT){
-			// INFO: according to the posix standard this check is not needed it continues with the rest of the steps
-			if (path[0] == '.' && ( path[1] == '\0' || (path[1] == '/' && path[2] == '\0')))
-				return ;
-			printf("DOT SECTION: %s\n", path);
 			memcpy(curpath, path, strlen(path));			
 		}
 		if (type_of_absolute == DOT_DOT){
@@ -165,11 +162,13 @@ void	builtin_cd(const char *path, t_env **env_table)
 			privileged_path = strtok(tmp->env_value, " : ");
 			while (privileged_path != NULL){
 				char *privi_copy = NULL;
-				if (privileged_path[strlen(privileged_path)] != '/'){
+				if (privileged_path[strlen(privileged_path) - 1] != '/'){
+					printf("why here: %d\n", privileged_path[strlen(privileged_path) - 1]);
 					// new join -> join various strings
 					privi_copy = strjoin(privileged_path, "/");
 				}
 				else {
+					privi_copy = calloc(strlen(privileged_path) + 1, sizeof(char *));
 					strcpy(privi_copy, privileged_path);
 				}
 				// need to check if privileged_path + path exists if not go to next one
@@ -178,6 +177,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 				if (stat(temp_path, exist) == 0){
 					free(exist);
 					free(privi_copy);
+					flag_p = 0;
 					break;
 				}
 				free(temp_path);
@@ -213,7 +213,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 	printf("STEP 6: %s\n", curpath);
 
 	// step 7
-	if (curpath[0] != '/'){
+	if (curpath[0] != '/' && !flag_p){
 		char *copy = NULL;
 		copy = calloc(strlen(curpath) + 1, sizeof(char *));
 		memcpy(copy, curpath, strlen(curpath));
@@ -225,23 +225,28 @@ void	builtin_cd(const char *path, t_env **env_table)
 
 
 	// step 8
-	curpath = canonical_form(curpath);
-	if (curpath == NULL){
-		//TODO: error message in here path does not exist
-		return;
+	if (!flag_p){
+		curpath = canonical_form(curpath);
+		if (curpath == NULL){
+			//TODO: error message in here path does not exist
+			return;
+		}
+		printf("STEP 8: %s\n", curpath);
 	}
-	printf("STEP 8: %s\n", curpath);
 
 	// step 9
 	// check curpath size
-	if (strlen(curpath) > PATH_MAX + 1){
-		// TODO: error message and errno
-		free(curpath);
-		return ;
+	if (!flag_p){
+		if (strlen(curpath) > PATH_MAX + 1){
+			// TODO: error message and errno
+			free(curpath);
+			return ;
+		}
 	}
 
 	// if the -P was provided current_working_dir and PWD will be set to the getcwd() output and not what i received
-	
+
+	// step 10
 	//need to change this later to a change_dir function that will call chdir, but it will parse all curpath, removing the './' and "../"
 	status = chdir(curpath);
 
@@ -249,6 +254,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 	
 	if (status == -1){
 		// TODO: missing error message
+		printf("ERROR\n");
 		errno = status;
 	}
 	else if (status == 0){
@@ -256,11 +262,25 @@ void	builtin_cd(const char *path, t_env **env_table)
 		// I'll create PWD if not existent, meaning PWD and OLDPWD will always exist
 		if (check_env_exists(*env_table, "PWD")){
 			// TODO: check if -P flag was provided
-			update_env_table(env_table, "PWD", curpath);
+			if (flag_p){
+				char buf[PATH_MAX];
+				getcwd(buf, PATH_MAX);
+				update_env_table(env_table, "PWD", buf);
+			}
+			else
+				update_env_table(env_table, "PWD", curpath);
 		}
 		else{
-			t_env *newenv = create_newenv("PWD", curpath);
-			addenv_back(env_table, newenv);
+			if (flag_p){
+				char buf[PATH_MAX];
+				getcwd(buf, PATH_MAX);
+				t_env *newenv = create_newenv("PWD", buf);
+				addenv_back(env_table, newenv);
+			}
+			else{
+				t_env *newenv = create_newenv("PWD", curpath);
+				addenv_back(env_table, newenv);
+			}
 		}
 		if (check_env_exists(*env_table, "OLDPWD")){
 			update_env_table(env_table, "OLDPWD", current_working_dir);

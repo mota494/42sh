@@ -7,6 +7,7 @@ char	current_working_dir[PATH_MAX];
 /*
  * TODO:change getlogin() for a const value in a struct for user
  *		til has priority for example HOME 1st then getpwnam_r	
+ * another thing we can receive ~banana and will change be the home folder of the user banana
  */
 char	*get_til(t_env *env_table)
 {
@@ -53,7 +54,6 @@ void	initialize(t_list *list)
 int main(int ac, char **av, char **envp)
 {
 	(void) ac;
-	(void) av;
 	t_list	list;
 
 	// if (ac != 1)
@@ -65,6 +65,7 @@ int main(int ac, char **av, char **envp)
 	start_env(&list.env, envp);
 	char *home_dir;
 	home_dir = get_til(list.env);
+	
 
 	builtin_cd(av[1], &list.env);
 
