@@ -117,6 +117,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 	char	*privileged_path;
 	char	*temp_path;
 	int		flag_p = 1; // temporary active since we still dont have the flags struct
+	int		flag_e = 1; // temporary active since we still dont have the flags struct
 
 	// Step 1 and 2
 	if (!path){
@@ -264,8 +265,13 @@ void	builtin_cd(const char *path, t_env **env_table)
 			// TODO: check if -P flag was provided
 			if (flag_p){
 				char buf[PATH_MAX];
-				getcwd(buf, PATH_MAX);
-				update_env_table(env_table, "PWD", buf);
+				char *getcwd_return = getcwd(buf, PATH_MAX);
+				if (getcwd_return != NULL)
+					update_env_table(env_table, "PWD", buf);
+				else if (flag_e){
+					errno = 1;
+				}
+					
 			}
 			else
 				update_env_table(env_table, "PWD", curpath);
@@ -273,9 +279,13 @@ void	builtin_cd(const char *path, t_env **env_table)
 		else{
 			if (flag_p){
 				char buf[PATH_MAX];
-				getcwd(buf, PATH_MAX);
-				t_env *newenv = create_newenv("PWD", buf);
-				addenv_back(env_table, newenv);
+				char *getcwd_return = getcwd(buf, PATH_MAX);
+				if (getcwd_return != NULL){
+					t_env *newenv = create_newenv("PWD", buf);
+					addenv_back(env_table, newenv);
+				}
+				else if (flag_e)
+					errno = 1;
 			}
 			else{
 				t_env *newenv = create_newenv("PWD", curpath);
