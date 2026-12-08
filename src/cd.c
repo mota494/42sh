@@ -82,6 +82,7 @@ char	*canonical_form(char *string){
 }
 
 
+//TODO: fix this part error on receiving just . and ..
 int		absolute_path(const char *path){
 	if (path[0] == '/')
 		return ABSPATH;
@@ -149,6 +150,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 			// INFO: according to the posix standard this check is not needed it continues with the rest of the steps
 			if (path[0] == '.' && ( path[1] == '\0' || (path[1] == '/' && path[2] == '\0')))
 				return ;
+			printf("DOT SECTION: %s\n", path);
 			memcpy(curpath, path, strlen(path));			
 		}
 		if (type_of_absolute == DOT_DOT){
@@ -162,8 +164,6 @@ void	builtin_cd(const char *path, t_env **env_table)
 		if (tmp->env_value){
 			privileged_path = strtok(tmp->env_value, " : ");
 			while (privileged_path != NULL){
-				// TODO: need to check if privilege_path ends with '/' if not add the '/'
-				// TODO: fix the leaks in this section of the code
 				char *privi_copy = NULL;
 				if (privileged_path[strlen(privileged_path)] != '/'){
 					// new join -> join various strings
@@ -237,6 +237,7 @@ void	builtin_cd(const char *path, t_env **env_table)
 	if (strlen(curpath) > PATH_MAX + 1){
 		// TODO: error message and errno
 		free(curpath);
+		return ;
 	}
 
 	// if the -P was provided current_working_dir and PWD will be set to the getcwd() output and not what i received
@@ -247,12 +248,14 @@ void	builtin_cd(const char *path, t_env **env_table)
 
 	
 	if (status == -1){
+		// TODO: missing error message
 		errno = status;
 	}
 	else if (status == 0){
 		// need first to check if PWD exists
 		// I'll create PWD if not existent, meaning PWD and OLDPWD will always exist
 		if (check_env_exists(*env_table, "PWD")){
+			// TODO: check if -P flag was provided
 			update_env_table(env_table, "PWD", curpath);
 		}
 		else{
@@ -266,7 +269,6 @@ void	builtin_cd(const char *path, t_env **env_table)
 			t_env *newenv = create_newenv("OLDPWD", current_working_dir);
 			addenv_back(env_table, newenv);
 		}
-		//TODO: update current_working_dir
 		strcpy(current_working_dir, curpath);
 
 	}
