@@ -127,6 +127,9 @@ void	addenv_back(t_env **head, t_env *newenv)
 	tail->next = newenv;
 }
 
+
+// TODO: If it finds a SHLVL to +1 to the integer that it has atoi + 1;
+// If it does not exists create with value 1
 void	start_env(t_env **env_table, char **envp)
 {
 	char	buf[PATH_MAX];

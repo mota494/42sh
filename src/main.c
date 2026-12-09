@@ -1,7 +1,8 @@
 #include "../inc/header.h"
 
 // exit_code cant be negative will change this later
-int exit_code;
+int		exit_code;
+char	current_working_dir[PATH_MAX];
 
 void	initialize(t_state *private, char **envp)
 {
@@ -19,8 +20,10 @@ void	to_history(char *line)
 {
 	FILE	*hist_file;
 
-	hist_file = fopen(".42sh_hist", "w+");
+	hist_file = fopen(".42sh_history", "w+");
+	printf("%s\n", line);
 	fprintf(hist_file, "%s", line);
+	fclose(hist_file);
 }
 
 t_list	*new_token(char	*content)
@@ -54,8 +57,6 @@ void	parser(t_state *private, char *line)
 		i++;
 	}
 }
-
-char	current_working_dir[PATH_MAX];
 
 
 /*
@@ -107,12 +108,13 @@ void	main_loop(t_state *private)
 		line = readline("42sh> ");
 		if (line && strlen(line) > 0)
 		{
+			printf("BANANA\n");
 			to_history(line);
 			parser(private, line);
 		}
 	}
 }
-/*
+
 int main(int ac, char **av, char **envp)
 {
 	(void) av;
@@ -126,28 +128,4 @@ int main(int ac, char **av, char **envp)
 	initialize(&private, envp);
 	main_loop(&private);
 	return (exit_code);
-	(void) ac;
-	t_list	list;
-
-	// if (ac != 1)
-	// {
-	// 	fprintf(stderr, "42sh doesn't take arguments\n");
-	// 	return (1);
-	// }
-	initialize(&list);
-	start_env(&list.env, envp);
-	char *home_dir;
-	home_dir = get_til(list.env);
-	
-
-	builtin_cd(av[1], &list.env);
-
-
-
-	builtin_pwd(&list.env);
-	//print_env(list.env);
-	free_env(list.env);
-	free(home_dir);
-	printf("Current Working Dir variable: %s\n", current_working_dir);
-	return (0);
-}*/
+}

@@ -1,6 +1,7 @@
 # Prerequisites
 *.d
 .42sh_hist
+.42sh_history
 
 # Object files
 *.o
