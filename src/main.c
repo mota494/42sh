@@ -16,13 +16,13 @@ void	initialize(t_state *private, char **envp)
 	srand(time(NULL));
 }
 
+// line does not contain new line added the '\n' after on the fprintf
 void	to_history(char *line)
 {
 	FILE	*hist_file;
 
-	hist_file = fopen(".42sh_history", "w+");
-	printf("%s\n", line);
-	fprintf(hist_file, "%s", line);
+	hist_file = fopen(".42sh_history", "a+");
+	fprintf(hist_file, "%s\n", line);
 	fclose(hist_file);
 }
 
