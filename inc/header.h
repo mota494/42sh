@@ -14,6 +14,11 @@
 # include <signal.h>
 # include <stdbool.h>
 # include <limits.h>
+# include <unistd.h>
+
+#define SPC 32
+#define SINGLE_QUOTE 39
+#define DOUBLE_QUOTE 34
 
 typedef enum e_types
 {

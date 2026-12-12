@@ -17,7 +17,7 @@ void	to_history(char *line)
 
 	hist_file = fopen(".42sh_hist", "w+");
 	fprintf(hist_file, "%s", line);
-}
+}	
 
 t_list	*new_token(char	*content)
 {
@@ -29,24 +29,130 @@ t_list	*new_token(char	*content)
 	return (toret);
 }
 
-void	parse_dq(char *line, int *i, t_list *tokens)
+char	*parse_dq(char *line, int *i)
 {
-	int	count;
+	int		count;
+	char	*helper;
+
+	*i += 1;
+	count = *i;
+	while (line[count] != DOUBLE_QUOTE && line[count])
+		count++;
+	helper = (char *)calloc(sizeof(char), count + 1);
+	count = 0;
+	while (line[*i] != DOUBLE_QUOTE && line[*i])
+	{
+		helper[count] = line[*i];
+		count++;
+		*i += 1;
+	}	
+	if (line[*i] == DOUBLE_QUOTE)
+		*i += 1;
+	helper[count + 1] = 0;
+	return (helper);
+}
+
+char	*parse_sq(char *line, int *i)
+{
+	int		count;
+	char	*helper;
+
+	*i += 1;
+	count = *i;
+	while (line[count] != SINGLE_QUOTE && line[count])
+		count++;
+	helper = (char *)calloc(sizeof(char), count + 1);
+	count = 0;
+	while (line[*i] != SINGLE_QUOTE && line[*i])
+	{
+		helper[count] = line[*i];
+		count++;
+		*i += 1;
+	}	
+	if (line[*i] == SINGLE_QUOTE)
+		*i += 1;
+	helper[count + 1] = 0;
+	return (helper);
+}
+
+char	*parse_spc(char *line, int *i)
+{
+	int		count;
+	char	*helper;
 
 	count = *i;
-	while (line[count] != 34 && line[count])
+	while (line[count] != SPC && line[count])
 		count++;
+	helper = (char *)calloc(sizeof(char), count + 1);
+	count = 0;
+	while (line[*i] != SPC && line[*i])
+	{
+		helper[count] = line[*i];
+		count++;
+		*i += 1;
+	}	
+	if (line[*i] == SPC)
+		*i += 1;
+	helper[count + 1] = 0;
+	return (helper);
+
+}
+
+void	print_list(t_list *tokens)
+{
+	while (tokens)
+	{
+		printf("%s", tokens->content);
+		tokens = tokens->next;
+	}
 }
 
 void	parser(t_state *private, char *line)
 {
-	int	i = 0;
+	int	i = 0, count = 0;
+	char	*content;
+	t_list	*head;
 
 	while (line[i])
 	{
-		if (line[i] == 34)
-			parse_dq(line, &i, private->tokens);
-		i++;
+		while (line[i] == SPC && line[i])
+			i++;
+		if (line[i] == DOUBLE_QUOTE)
+			content = parse_dq(line, &i);
+		else if (line[i] ==  SINGLE_QUOTE)
+			content = parse_sq(line, &i);
+		else
+			content = parse_spc(line, &i);
+		if (count == 0)
+		{
+			private->tokens = new_token(content);
+			head = private->tokens;
+		}
+		else
+		{
+			private->tokens->next = new_token(content);
+			private->tokens = private->tokens->next;
+		}
+		free(content);
+		count++;
+	}
+	print_list(head);
+	private->tokens = head;
+}
+
+void	free_all(t_state *private, char *line)
+{
+	t_list *helper;
+	t_list *temp;
+
+	free(line);
+	helper = private->tokens;
+	while (helper)
+	{
+		free(helper->content);
+		temp = helper;
+		helper = helper->next;
+		free(temp);
 	}
 }
 
@@ -61,6 +167,7 @@ void	main_loop(t_state *private)
 		{
 			to_history(line);
 			parser(private, line);
+			free_all(private, line);
 		}
 	}
 }
