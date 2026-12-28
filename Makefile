@@ -42,7 +42,7 @@ OBJ_DIR = obj
 
 NAME	= 42sh
 
-SRC_FILES	= main.c
+SRC_FILES	= main.c parse.c utils.c
 
 SRC 		= $(addprefix $(SRC_DIR)/, $(SRC_FILES))
 OBJ			= $(SRC:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)

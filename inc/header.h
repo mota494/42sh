@@ -4,6 +4,7 @@
 # include <assert.h>
 # include <sys/stat.h>
 # include <stdio.h>
+#include <string.h>
 # include <readline/history.h>
 # include <readline/readline.h>
 # include <stdlib.h>
@@ -53,5 +54,16 @@ typedef struct	s_state
 	t_list	*tokens;
 	t_env	*env_table;
 }	t_state;
+
+/* === main.c === */
+void	print_list(t_list *tokens);
+
+/* === utils.c === */
+t_list	*new_token(char	*content);
+void	initialize(t_state *private, char **envp);
+char	*strcjoin(char *str1, char car); //adds a "car" character to str1, frees the str1 and returns a new string
+char	*strjoin(char *str1, char *str2); //adds str2 to str1, frees both strings and returns a new string
+int		check_for_expandable(char *str); //verifies if there's any $ or ~ on the str
+
 
 #endif
