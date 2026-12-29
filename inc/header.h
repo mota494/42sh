@@ -64,6 +64,11 @@ void	initialize(t_state *private, char **envp);
 char	*strcjoin(char *str1, char car); //adds a "car" character to str1, frees the str1 and returns a new string
 char	*strjoin(char *str1, char *str2); //adds str2 to str1, frees both strings and returns a new string
 int		check_for_expandable(char *str); //verifies if there's any $ or ~ on the str
+char	*strdup_cut(char *str, char c); //returns a new alloc string that's equal to the *str untill it reaches the char c
+void	print_list(t_list *tokens); //prints the list for the tokens
+void	print_env(t_env *env_table); //prints the env table
 
+/* === env_table.c === */
+t_env	*add_env_token(char *content);
 
 #endif

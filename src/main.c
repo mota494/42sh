@@ -11,15 +11,6 @@ void	to_history(char *line)
 	fprintf(hist_file, "%s", line);
 }	
 
-void	print_list(t_list *tokens)
-{
-	while (tokens)
-	{
-		printf("%s", tokens->content);
-		tokens = tokens->next;
-	}
-}
-
 void	free_all(t_state *private, char *line)
 {
 	t_list *helper;
@@ -30,6 +21,22 @@ void	free_all(t_state *private, char *line)
 	while (helper)
 	{
 		free(helper->content);
+		temp = helper;
+		helper = helper->next;
+		free(temp);
+	}
+}
+
+void	free_final(t_state *private)
+{
+	t_env *helper;
+	t_env *temp;
+
+	helper = private->env_table;
+	while (helper)
+	{
+		free(helper->env_value);
+		free(helper->env_key);
 		temp = helper;
 		helper = helper->next;
 		free(temp);
@@ -63,5 +70,6 @@ int main(int ac, char **av, char **envp)
 	}
 	initialize(&private, envp);
 	main_loop(&private);
+	free_final(&private);
 	return (exit_code);
 }

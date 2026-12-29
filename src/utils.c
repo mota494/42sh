@@ -47,11 +47,39 @@ char	*strjoin(char *str1, char *str2)
 
 void	initialize(t_state *private, char **envp)
 {
-	(void) envp;
+	int	i = 0;
 
-	private->env_table = NULL;
 	private->tokens = NULL;
-	srand(time(NULL));
+	private->env_table = NULL; //protect for env -i
+	t_env *head;
+
+	while (envp[i])
+	{
+		if (i == 0)
+		{
+			head = add_env_token(envp[i]); 
+			private->env_table = head;
+		}
+		else
+		{
+			private->env_table->next = add_env_token(envp[i]);
+			private->env_table = private->env_table->next;
+		}
+		i++;
+	}
+	if (i > 0)
+		private->env_table = head;
+	if (!private->env_table)
+	{
+		char	buffer[4096];
+
+		getcwd(buffer, 4096);
+		private->env_table = calloc(1, sizeof(t_env));
+		private->env_table->env_key = strdup("PWD");
+		private->env_table->env_value = strdup(buffer);
+		private->env_table->next = NULL;
+	}
+	print_env(private->env_table);
 }
 
 t_list	*new_token(char	*content)
@@ -64,3 +92,39 @@ t_list	*new_token(char	*content)
 	return (toret);
 }
 
+char	*strdup_cut(char *str, char c)
+{
+	char	*toret;
+	int		i = 0;
+
+	while (str[i] && str[i] != c)
+		i++;
+	toret = calloc(i + 1, sizeof(char));
+	i = 0;
+	while (str[i] && str[i] != c)
+	{
+		toret[i] = str[i];
+		i++;
+	}
+	toret[i] = '\0';
+	return (toret) ; 
+}
+
+void	print_list(t_list *tokens)
+{
+	while (tokens)
+	{
+		printf("%s", tokens->content);
+		tokens = tokens->next;
+	}
+}
+
+void	print_env(t_env *env)
+{
+	while (env)
+	{
+		printf("%s:", env->env_key);
+		printf("%s\n", env->env_value);
+		env = env->next;
+	}
+}
