@@ -53,6 +53,7 @@ void	main_loop(t_state *private)
 		if (line && strlen(line) > 0)
 		{
 			to_history(line);
+			parser(line, private);
 			free_all(private, line);
 		}
 	}

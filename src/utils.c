@@ -79,7 +79,6 @@ void	initialize(t_state *private, char **envp)
 		private->env_table->env_value = strdup(buffer);
 		private->env_table->next = NULL;
 	}
-	print_env(private->env_table);
 }
 
 t_list	*new_token(char	*content)
@@ -89,6 +88,7 @@ t_list	*new_token(char	*content)
 	toret = (t_list	*)calloc(1, sizeof(t_list));
 	toret->content = strdup(content);
 	toret->next = NULL;
+	toret->type = string;
 	return (toret);
 }
 
@@ -112,11 +112,16 @@ char	*strdup_cut(char *str, char c)
 
 void	print_list(t_list *tokens)
 {
+	int	i = 0;
 	while (tokens)
 	{
-		printf("%s", tokens->content);
+		printf("[%d | %d | %s]", i, tokens->type, tokens->content);
+		i++;
+		if (tokens->next)
+			printf("%s", "->");
 		tokens = tokens->next;
 	}
+	printf("\n");
 }
 
 void	print_env(t_env *env)

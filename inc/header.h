@@ -38,7 +38,6 @@ typedef struct s_list
 {
 	char			*content;
 	t_types			type;
-	int				pos;
 	struct s_list	*next;
 } t_list;
 
@@ -70,5 +69,8 @@ void	print_env(t_env *env_table); //prints the env table
 
 /* === env_table.c === */
 t_env	*add_env_token(char *content);
+
+/* === parser.c === */
+void	parser(char *line, t_state *private);
 
 #endif
