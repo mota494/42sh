@@ -110,6 +110,23 @@ char	*strdup_cut(char *str, char c)
 	return (toret) ; 
 }
 
+int		is_seperator(char *line)
+{
+	if (strcmp(line, "|") == 0)
+		return (1); //pipe
+	else if (strcmp(line, ";") == 0)
+		return (2); //separators
+	else if (strcmp(line, "&&") == 0 || strcmp(line, "||") == 0)
+		return (3); //logical operators
+	else if (strcmp(line, ">") == 0 || strcmp(line, "<"))
+		return (4); //redirection
+	else if (strcmp(line, ">>") == 0 || strcmp(line, "<<"))
+		return (4); //redirection
+	else if (strcmp(line, ">&") == 0 || strcmp(line, "&<"))
+		return (4); //redirection
+	return (0);
+}
+
 void	print_list(t_list *tokens)
 {
 	int	i = 0;
@@ -122,6 +139,16 @@ void	print_list(t_list *tokens)
 		tokens = tokens->next;
 	}
 	printf("\n");
+}
+
+int		is_quote(char c)
+{
+	if (c == DOUBLE_QUOTE)
+		return (DOUBLE_QUOTE);
+	else if (c == SINGLE_QUOTE)
+		return (SINGLE_QUOTE);
+	else
+		return (-1);
 }
 
 void	print_env(t_env *env)

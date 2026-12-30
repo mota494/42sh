@@ -70,15 +70,40 @@ void	tokenizer(char *line, t_state *private)
 	private->tokens = head;
 }
 
-void	identify(t_list	*tokens)
+int	verify_line(char *line)
 {
-	tokens->type = control;
+	size_t i = 0;
+	int		left_quote = 0;
+
+	while (line[i])
+	{
+		left_quote = is_quote(line[i]);
+		if (left_quote != -1)
+		{
+			i++;
+			while (line[i] != left_quote && line[i])
+				i++;
+			if (line[i] != left_quote)
+				return (-1);
+		}
+		i++;
+	}
+	return (0);
 }
 
-void	parser(char *line, t_state *private)
+char	*parser(char *line, t_state *private)
 {
+	while (verify_line(line) != 0)
+	{
+		char	*newline;
+		newline = readline("->");
+		if (newline && strlen(newline) > 0)
+		{
+			line = strcjoin(line, '\n');
+			line = strjoin(line, newline);
+		}
+	}
 	tokenizer(line, private);
 	print_list(private->tokens);
-	identify(private->tokens);
-	print_list(private->tokens);
+	return (line);
 }

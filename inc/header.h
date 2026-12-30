@@ -66,11 +66,12 @@ int		check_for_expandable(char *str); //verifies if there's any $ or ~ on the st
 char	*strdup_cut(char *str, char c); //returns a new alloc string that's equal to the *str untill it reaches the char c
 void	print_list(t_list *tokens); //prints the list for the tokens
 void	print_env(t_env *env_table); //prints the env table
+int		is_quote(char c); //checks if C is a quote, if it is returns either 34 or 39 depending on the quote, if it's not a quote returns -1
 
 /* === env_table.c === */
 t_env	*add_env_token(char *content);
 
 /* === parser.c === */
-void	parser(char *line, t_state *private);
+char	*parser(char *line, t_state *private);
 
 #endif
