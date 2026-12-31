@@ -2,13 +2,10 @@
 
 int exit_code;
 
-void	to_history(char *line)
+void	to_history(char *line, t_state *private)
 {
-	FILE	*hist_file;
-
 	add_history(line);
-	hist_file = fopen(".42sh_hist", "w+");
-	fprintf(hist_file, "%s", line);
+	fprintf(private->hist_file, "%s", line);
 }	
 
 void	free_all(t_state *private, char *line)
@@ -41,21 +38,24 @@ void	free_final(t_state *private)
 		helper = helper->next;
 		free(temp);
 	}
+	fclose(private->hist_file);
 }
 
 void	main_loop(t_state *private)
 {
 	char	*line;
+	int	i = 0;
 
-	while (1)
+	while (i != 2)
 	{
 		line = readline("42sh> ");
 		if (line && strlen(line) > 0)
 		{
-			to_history(line);
+			to_history(line, private);
 			line = parser(line, private);
 			free_all(private, line);
 		}
+		i++;
 	}
 }
 

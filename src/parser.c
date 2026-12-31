@@ -70,7 +70,7 @@ void	tokenizer(char *line, t_state *private)
 	private->tokens = head;
 }
 
-int	verify_line(char *line)
+int	verify_o_quote(char *line)
 {
 	size_t i = 0;
 	int		left_quote = 0;
@@ -93,7 +93,7 @@ int	verify_line(char *line)
 
 char	*parser(char *line, t_state *private)
 {
-	while (verify_line(line) != 0)
+	while (verify_o_quote(line) != 0)
 	{
 		char	*newline;
 		newline = readline("->");

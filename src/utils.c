@@ -48,11 +48,11 @@ char	*strjoin(char *str1, char *str2)
 void	initialize(t_state *private, char **envp)
 {
 	int	i = 0;
+	t_env *head;
 
 	private->tokens = NULL;
 	private->env_table = NULL; //protect for env -i
-	t_env *head;
-
+	private->hist_file = fopen(".42sh_hist", "w+");
 	while (envp[i])
 	{
 		if (i == 0)
@@ -71,9 +71,9 @@ void	initialize(t_state *private, char **envp)
 		private->env_table = head;
 	if (!private->env_table)
 	{
-		char	buffer[4096];
+		char	buffer[PATH_MAX];
 
-		getcwd(buffer, 4096);
+		getcwd(buffer, PATH_MAX);
 		private->env_table = calloc(1, sizeof(t_env));
 		private->env_table->env_key = strdup("PWD");
 		private->env_table->env_value = strdup(buffer);

@@ -52,6 +52,7 @@ typedef struct	s_state
 {
 	t_list	*tokens;
 	t_env	*env_table;
+	FILE	*hist_file;
 }	t_state;
 
 /* === main.c === */

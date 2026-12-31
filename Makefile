@@ -76,6 +76,10 @@ fclean: clean
 
 re: fclean all
 
+valgrind:
+	@make re
+	@valgrind --leak-check=full --suppressions=readline_leaks --show-leak-kinds=all --track-origins=yes --tool=memcheck ./42sh
+
 -include $(DEP)
 
 colours: ## show all the colours
