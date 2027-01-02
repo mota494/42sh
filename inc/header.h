@@ -45,6 +45,7 @@ typedef struct	s_env
 {
 	char			*env_key;
 	char			*env_value;
+	int				passable;
 	struct s_env	*next;
 }	t_env;
 
